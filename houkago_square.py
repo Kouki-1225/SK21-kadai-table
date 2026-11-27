@@ -1,20 +1,4 @@
 # -*- coding: utf-8 -*-
-"""
-放課後スクエア - Flask + Azure Table Storage版
-
-セットアップ:
-    pip install -r requirements.txt
-
-環境変数 AZURE_STORAGE_CONNECTION_STRING に Azure Storage の
-接続文字列を設定してから実行:
-    python houkago_square.py
-
-ブラウザ:
-    http://127.0.0.1:5000
-
-HTMLはこのPythonファイルと同じフォルダの houkago_square.html を読み込みます。
-"""
-
 import json
 import os
 import secrets
