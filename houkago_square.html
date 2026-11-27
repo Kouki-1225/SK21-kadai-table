@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>放課後スクエア｜みんなの掲示板</title>
+<style>
+:root{--ink:#26324a;--muted:#78839a;--purple:#7667e8;--pink:#ff8db4;--bg:#f5f6ff;--card:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Yu Gothic",Meiryo,system-ui,sans-serif}
+header{background:linear-gradient(120deg,#7667e8,#a18cf4 55%,#ff9cbd);color:white;padding:24px max(5%,calc((100% - 1100px)/2));}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px}.logo{font-size:24px;font-weight:900;letter-spacing:.04em}.logo span{font-size:13px;display:block;font-weight:500;opacity:.9}
+.hero{padding:38px 0 24px}.hero h1{font-size:clamp(28px,5vw,44px);margin:0 0 10px}.hero p{margin:0;opacity:.95}
+main{max-width:1100px;margin:28px auto;padding:0 20px;display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:24px}
+.panel,.post,.sidebox{background:var(--card);border-radius:20px;box-shadow:0 8px 28px #343b6810}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}.search{flex:1;min-width:180px}
+input,textarea,select{font:inherit;border:1px solid #e3e6f2;border-radius:12px;padding:12px;background:#fff;color:var(--ink);width:100%;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px #7667e822}
+button{font:inherit;border:0;border-radius:12px;padding:11px 16px;cursor:pointer;font-weight:700;transition:.2s}
+button:hover{transform:translateY(-1px);filter:brightness(.98)}
+.primary{background:var(--purple);color:#fff}.soft{background:#f0efff;color:var(--purple)}.like{background:#fff0f5;color:#e45c8d}
+.tabs{display:flex;gap:8px;overflow:auto;padding:3px 0 14px}.tab{white-space:nowrap;background:#fff;color:var(--muted);border:1px solid #e8e9f2}.tab.active{background:#7667e8;color:#fff;border-color:#7667e8}
+.post{padding:20px;margin-bottom:14px}.posthead{display:flex;justify-content:space-between;gap:10px;align-items:center}.category{background:#f0efff;color:#7667e8;border-radius:99px;padding:5px 10px;font-size:12px;font-weight:800}
+.post h3{margin:13px 0 8px;font-size:19px}.post p{white-space:pre-wrap;line-height:1.7;margin:0 0 14px;color:#566078}.meta{font-size:12px;color:var(--muted)}.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.comments{border-top:1px solid #eeeef5;margin-top:15px;padding-top:12px}.comment{font-size:13px;background:#f7f7fc;border-radius:10px;padding:9px 11px;margin:7px 0}.commentform{display:flex;gap:7px;margin-top:9px}.commentform input{min-width:0}
+.sidebox{padding:20px;margin-bottom:16px}.sidebox h3{margin:0 0 12px}.sidebox p{color:var(--muted);font-size:13px;line-height:1.7}.stat{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #f0f0f5;font-size:14px}
+#compose{padding:20px;margin-bottom:18px}#compose h2{margin:0 0 15px;font-size:20px}.fields{display:grid;gap:10px}.empty{text-align:center;padding:50px 20px;color:var(--muted)}
+footer{text-align:center;padding:30px;color:#9299aa;font-size:12px}
+@media(max-width:780px){main{grid-template-columns:1fr;margin-top:18px}.sidebar{order:2}.hero{padding:28px 0 18px}.top{align-items:flex-start}.post{padding:16px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><div class="logo">放課後スクエア<span>AFTER SCHOOL SQUARE</span></div><div>☀️ 今日も気軽に話そう！</div></div>
+  <div class="hero"><h1>放課後、ここで話そ。</h1><p>学校のこと、好きなこと、ちょっとした疑問。みんなの「話したい」が集まる場所。</p></div>
+</header>
+<main>
+<section>
+  <div class="panel" id="compose">
+    <h2>✏️ 新しい投稿をつくる</h2>
+    <form class="fields" id="postForm">
+      <input id="title" maxlength="60" placeholder="タイトル（例：おすすめの勉強法教えて！）" required>
+      <select id="category"><option>学校生活</option><option>雑談</option><option>勉強</option><option>趣味</option><option>恋愛</option><option>質問</option></select>
+      <textarea id="body" rows="3" maxlength="1000" placeholder="気軽に書いてみよう！" required></textarea>
+      <button class="primary" type="submit">投稿する ✨</button>
+    </form>
+  </div>
+  <div class="toolbar"><input class="search" id="search" placeholder="🔎 投稿を検索..."><button class="soft" id="newest">新着順</button></div>
+  <div class="tabs" id="tabs"></div>
+  <div id="posts"></div>
+</section>
+<aside class="sidebar">
+  <div class="sidebox"><h3>🌈 スクエアへようこそ</h3><p>ここは高校生同士が気軽に交流できる掲示板。相手を思いやって、楽しく使おう！</p></div>
+  <div class="sidebox"><h3>📊 今日のスクエア</h3><div class="stat"><span>投稿数</span><strong id="postCount">0</strong></div><div class="stat"><span>いいね合計</span><strong id="likeCount">0</strong></div><div class="stat"><span>カテゴリ数</span><strong>6</strong></div></div>
+  <div class="sidebox"><h3>🔔 安全に使うために</h3><p>・本名、住所、電話番号などは書かない<br>・誰かを傷つける投稿はしない<br>・困った投稿は周囲の大人に相談しよう</p></div>
+</aside>
+</main>
+<footer>放課後スクエア © 2026 · みんなが安心して話せる場所にしよう</footer>
+<script>
+const categories=["すべて","学校生活","雑談","勉強","趣味","恋愛","質問"];
+let posts=[], active="すべて";
+const $=id=>document.getElementById(id);
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function api(url, options={}){
+  const response=await fetch(url,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});
+  const result=await response.json();
+  if(!response.ok) throw new Error(result.error||"サーバーエラーが発生しました");
+  return result;
+}
+function renderTabs(){
+  $("tabs").innerHTML=categories.map(c=>`<button class="tab ${active===c?"active":""}" data-cat="${c}">${c}</button>`).join("");
+}
+function render(){
+  renderTabs();
+  const q=$("search").value.trim().toLowerCase();
+  const filtered=posts.filter(p=>(active==="すべて"||p.category===active)&&(`${p.title} ${p.body} ${p.category}`).toLowerCase().includes(q)).sort((a,b)=>b.date-a.date);
+  $("posts").innerHTML=filtered.length?filtered.map(p=>`<article class="post">
+    <div class="posthead"><span class="category">${escapeHTML(p.category)}</span><span class="meta">${new Date(p.date).toLocaleString("ja-JP")}</span></div>
+    <h3>${escapeHTML(p.title)}</h3><p>${escapeHTML(p.body)}</p>
+    <div class="actions"><button class="like" data-like="${p.id}">${p.liked?"♥":"♡"} いいね ${p.likes}</button><span class="meta">💬 ${p.comments.length}件のコメント</span></div>
+    <div class="comments">${p.comments.map(c=>`<div class="comment">${escapeHTML(c)}</div>`).join("")}
+    <form class="commentform" data-comment="${p.id}"><input name="comment" maxlength="200" placeholder="コメントを書く..." required><button class="soft">返信</button></form></div>
+  </article>`).join(""):`<div class="empty">投稿が見つかりませんでした 🥺<br>最初の投稿をしてみよう！</div>`;
+  $("postCount").textContent=posts.length;
+  $("likeCount").textContent=posts.reduce((n,p)=>n+p.likes,0);
+}
+async function refresh(){posts=await api("/api/posts");render();}
+$("postForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  try{
+    await api("/api/posts",{method:"POST",body:JSON.stringify({title:$("title").value.trim(),category:$("category").value,body:$("body").value.trim()})});
+    e.target.reset();active="すべて";await refresh();
+  }catch(err){alert(err.message);}
+});
+$("tabs").addEventListener("click",e=>{if(e.target.dataset.cat){active=e.target.dataset.cat;render();}});
+$("search").addEventListener("input",render);
+$("posts").addEventListener("click",async e=>{
+  const id=e.target.dataset.like;
+  if(!id)return;
+  try{await api(`/api/posts/${id}/like`,{method:"POST"});await refresh();}
+  catch(err){alert(err.message);}
+});
+$("posts").addEventListener("submit",async e=>{
+  if(!e.target.matches(".commentform"))return;
+  e.preventDefault();
+  const value=e.target.elements.comment.value.trim();
+  if(!value)return;
+  try{await api(`/api/posts/${e.target.dataset.comment}/comments`,{method:"POST",body:JSON.stringify({comment:value})});await refresh();}
+  catch(err){alert(err.message);}
+});
+$("newest").addEventListener("click",()=>{active="すべて";$("search").value="";render();});
+refresh().catch(err=>{console.error(err);alert("投稿データを読み込めませんでした: "+err.message);});
+</script>
+</body>
+</html>
